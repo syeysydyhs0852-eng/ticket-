@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="TikTok" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="manifest" href="manifest.json" />
+  <title>TikTok</title>
+  <style>
+    :root {
+      --bg: #000;
+      --text: #fff;
+      --muted: #a0a0a0;
+      --accent: #00f2ea;
+      --accent2: #ff0050;
+      --nav-h: 56px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+
+    /* ========== INSTALL LANDING PAGE ========== */
+    #install-page {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(180deg, #000 0%, #0a0a0a 50%, #111 100%);
+      padding: 24px;
+      text-align: center;
+      transition: opacity 0.4s ease, visibility 0.4s;
+    }
+
+    #install-page.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .logo-wrap {
+      width: 120px;
+      height: 120px;
+      border-radius: 28px;
+      background: #111;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 28px;
+      box-shadow: 0 0 40px rgba(0, 242, 234, 0.25);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .logo-wrap::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 28px;
+      border: 2px solid transparent;
+      background: linear-gradient(135deg, var(--accent), var(--accent2)) border-box;
+      -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+    }
+
+    .logo-t {
+      font-size: 72px;
+      font-weight: 800;
+      letter-spacing: -2px;
+      color: #fff;
+      position: relative;
+    }
+
+    .logo-t span {
+      position: absolute;
+      right: -18px;
+      top: 18px;
+      width: 0;
+      height: 0;
+      border-left: 18px solid var(--accent);
+      border-top: 12px solid transparent;
+      border-bottom: 12px solid transparent;
+    }
+
+    h1.app-title {
+      font-size: 32px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      letter-spacing: -0.5px;
+    }
+
+    p.app-desc {
+      color: var(--muted);
+      font-size: 15px;
+      max-width: 280px;
+      line-height: 1.5;
+      margin-bottom: 40px;
+    }
+
+    .install-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: linear-gradient(90deg, var(--accent), #00d4c8);
+      color: #000;
+      font-size: 17px;
+      font-weight: 700;
+      padding: 16px 48px;
+      border-radius: 50px;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 8px 32px rgba(0, 242, 234, 0.35);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    .install-btn:active {
+      transform: scale(0.96);
+    }
+
+    .install-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .install-btn svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .hint {
+      margin-top: 24px;
+      font-size: 13px;
+      color: #555;
+      max-width: 260px;
+    }
+
+    /* ========== APP SHELL ========== */
+    #app {
+      display: none;
+      height: 100%;
+      width: 100%;
+      flex-direction: column;
+      position: relative;
+    }
+
+    #app.visible {
+      display: flex;
+    }
+
+    /* Screens */
+    .screen {
+      display: none;
+      flex: 1;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .screen.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ========== HOME FEED ========== */
+    #home-screen {
+      background: #000;
+    }
+
+    .feed {
+      flex: 1;
+      overflow-y: scroll;
+      scroll-snap-type: y mandatory;
+      -webkit-overflow-scrolling: touch;
+      height: calc(100% - var(--nav-h) - var(--safe-bottom));
+    }
+
+    .video-card {
+      height: 100%;
+      width: 100%;
+      scroll-snap-align: start;
+      position: relative;
+      background: #111;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .video-bg {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      filter: brightness(0.7);
+    }
+
+    .video-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(transparent 50%, rgba(0,0,0,0.75) 100%);
+      pointer-events: none;
+    }
+
+    .side-actions {
+      position: absolute;
+      right: 12px;
+      bottom: 100px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      z-index: 5;
+    }
+
+    .action-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .action-btn .icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      transition: transform 0.15s;
+    }
+
+    .action-btn:active .icon {
+      transform: scale(0.9);
+    }
+
+    .action-btn.liked .icon {
+      color: var(--accent2);
+    }
+
+    .video-info {
+      position: absolute;
+      left: 14px;
+      bottom: 90px;
+      right: 80px;
+      z-index: 5;
+    }
+
+    .username {
+      font-weight: 700;
+      font-size: 16px;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .username .follow {
+      background: var(--accent2);
+      color: #fff;
+      font-size: 12px;
+      padding: 3px 10px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    .caption {
+      font-size: 14px;
+      line-height: 1.4;
+      margin-bottom: 8px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .music {
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #ddd;
+    }
+
+    .music-icon {
+      animation: spin 3s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* ========== OTHER SCREENS ========== */
+    .screen-header {
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 17px;
+      border-bottom: 1px solid #1a1a1a;
+      flex-shrink: 0;
+    }
+
+    .screen-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      padding-bottom: calc(var(--nav-h) + 20px + var(--safe-bottom));
+    }
+
+    /* Discover */
+    .search-bar {
+      background: #1a1a1a;
+      border-radius: 8px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+      color: var(--muted);
+    }
+
+    .search-bar input {
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-size: 15px;
+      outline: none;
+      flex: 1;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .tag {
+      background: #1a1a1a;
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      color: #ddd;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: #fff;
+    }
+
+    .creator-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid #111;
+    }
+
+    .avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .creator-info {
+      flex: 1;
+    }
+
+    .creator-info .name {
+      font-weight: 600;
+      font-size: 15px;
+    }
+
+    .creator-info .stats {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .follow-btn {
+      background: var(--accent2);
+      color: #fff;
+      border: none;
+      padding: 6px 16px;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Create */
+    #create-screen .screen-body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 16px;
+    }
+
+    .create-circle {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 48px;
+      box-shadow: 0 0 40px rgba(255, 0, 80, 0.4);
+      margin-bottom: 12px;
+    }
+
+    /* Inbox */
+    .notif-item {
+      display: flex;
+      gap: 12px;
+      padding: 14px 0;
+      border-bottom: 1px solid #111;
+      align-items: flex-start;
+    }
+
+    .notif-item .avatar {
+      width: 44px;
+      height: 44px;
+      font-size: 16px;
+    }
+
+    .notif-text {
+      flex: 1;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    .notif-text time {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 4px;
+    }
+
+    /* Profile */
+    .profile-header {
+      text-align: center;
+      padding: 20px 0 24px;
+    }
+
+    .profile-avatar {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      margin: 0 auto 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      font-weight: 800;
+    }
+
+    .profile-name {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .profile-handle {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 16px;
+    }
+
+    .profile-stats {
+      display: flex;
+      justify-content: center;
+      gap: 32px;
+      margin-bottom: 16px;
+    }
+
+    .stat {
+      text-align: center;
+    }
+
+    .stat .num {
+      font-weight: 700;
+      font-size: 17px;
+    }
+
+    .stat .label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .edit-btn {
+      background: #1a1a1a;
+      color: #fff;
+      border: 1px solid #333;
+      padding: 8px 28px;
+      border-radius: 4px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .video-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+    }
+
+    .grid-item {
+      aspect-ratio: 9/16;
+      background: #1a1a1a;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .grid-item img, .grid-item .placeholder {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .grid-item .placeholder {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      background: linear-gradient(135deg, #1a1a1a, #222);
+    }
+
+    .grid-item .views {
+      position: absolute;
+      bottom: 6px;
+      left: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    /* ========== BOTTOM NAV ========== */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: calc(var(--nav-h) + var(--safe-bottom));
+      padding-bottom: var(--safe-bottom);
+      background: #000;
+      border-top: 1px solid #1a1a1a;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      z-index: 100;
+    }
+
+    .nav-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      color: #888;
+      font-size: 10px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 6px 0;
+      transition: color 0.15s;
+      user-select: none;
+    }
+
+    .nav-item.active {
+      color: #fff;
+    }
+
+    .nav-item .nav-icon {
+      font-size: 24px;
+      line-height: 1;
+    }
+
+    .nav-item.create-btn {
+      position: relative;
+    }
+
+    .nav-item.create-btn .create-icon {
+      width: 44px;
+      height: 30px;
+      border-radius: 8px;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .nav-item.create-btn .create-icon::before,
+    .nav-item.create-btn .create-icon::after {
+      content: "";
+      position: absolute;
+      width: 4px;
+      height: 100%;
+      top: 0;
+    }
+
+    .nav-item.create-btn .create-icon::before {
+      left: 0;
+      background: var(--accent);
+    }
+
+    .nav-item.create-btn .create-icon::after {
+      right: 0;
+      background: var(--accent2);
+    }
+
+    .nav-item.create-btn .create-icon span {
+      font-size: 22px;
+      color: #000;
+      font-weight: 300;
+      z-index: 1;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.8);
+      background: rgba(0,0,0,0.85);
+      color: #fff;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s;
+      z-index: 9999;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+  </style>
+</head>
+<body>
+  <!-- ========== INSTALL LANDING ========== -->
+  <div id="install-page">
+    <div class="logo-wrap">
+      <div class="logo-t">T<span></span></div>
+    </div>
+    <h1 class="app-title">TikTok</h1>
+    <p class="app-desc">Make your day. Discover the latest trends, create videos and share with the world.</p>
+    <button class="install-btn" id="installBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <path d="M12 3v12m0 0l-4-4m4 4l4-4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" stroke-linecap="round"/>
+      </svg>
+      Install App
+    </button>
+    <p class="hint" id="installHint">Tap Install to add TikTok to your home screen</p>
+  </div>
+
+  <!-- ========== APP ========== -->
+  <div id="app">
+    <!-- HOME -->
+    <div class="screen active" id="home-screen">
+      <div class="feed" id="feed">
+        <!-- videos injected by JS -->
+      </div>
+    </div>
+
+    <!-- DISCOVER -->
+    <div class="screen" id="discover-screen">
+      <div class="screen-header">Discover</div>
+      <div class="screen-body">
+        <div class="search-bar">
+          <span>🔍</span>
+          <input type="text" placeholder="Search users, sounds, hashtags..." readonly />
+        </div>
+        <div class="section-title">Trending</div>
+        <div class="tags">
+          <span class="tag">#fyp</span>
+          <span class="tag">#dance</span>
+          <span class="tag">#comedy</span>
+          <span class="tag">#food</span>
+          <span class="tag">#pets</span>
+          <span class="tag">#travel</span>
+          <span class="tag">#viral</span>
+        </div>
+        <div class="section-title">Suggested creators</div>
+        <div id="creators-list"></div>
+      </div>
+    </div>
+
+    <!-- CREATE -->
+    <div class="screen" id="create-screen">
+      <div class="screen-header">Create</div>
+      <div class="screen-body">
+        <div class="create-circle">📷</div>
+        <h2 style="font-size:20px;font-weight:700;">Create a video</h2>
+        <p style="color:var(--muted);font-size:14px;max-width:240px;">Record or upload a video to share with the world</p>
+        <button class="follow-btn" style="margin-top:12px;padding:12px 32px;font-size:15px;" onclick="showToast('Camera coming soon!')">Open Camera</button>
+      </div>
+    </div>
+
+    <!-- INBOX -->
+    <div class="screen" id="inbox-screen">
+      <div class="screen-header">Inbox</div>
+      <div class="screen-body" id="inbox-list">
+        <!-- notifications injected -->
+      </div>
+    </div>
+
+    <!-- PROFILE -->
+    <div class="screen" id="profile-screen">
+      <div class="screen-header">Profile</div>
+      <div class="screen-body" style="padding-top:0;">
+        <div class="profile-header">
+          <div class="profile-avatar">U</div>
+          <div class="profile-name">You</div>
+          <div class="profile-handle">@you</div>
+          <div class="profile-stats">
+            <div class="stat"><div class="num">128</div><div class="label">Following</div></div>
+            <div class="stat"><div class="num">1.2K</div><div class="label">Followers</div></div>
+            <div class="stat"><div class="num">8.4K</div><div class="label">Likes</div></div>
+          </div>
+          <button class="edit-btn" onclick="showToast('Edit profile coming soon!')">Edit profile</button>
+        </div>
+        <div class="video-grid" id="profile-grid"></div>
+      </div>
+    </div>
+
+    <!-- BOTTOM NAV -->
+    <nav class="bottom-nav">
+      <div class="nav-item active" data-screen="home-screen">
+        <span class="nav-icon">🏠</span>
+        <span>Home</span>
+      </div>
+      <div class="nav-item" data-screen="discover-screen">
+        <span class="nav-icon">🔍</span>
+        <span>Discover</span>
+      </div>
+      <div class="nav-item create-btn" data-screen="create-screen">
+        <div class="create-icon"><span>+</span></div>
+      </div>
+      <div class="nav-item" data-screen="inbox-screen">
+        <span class="nav-icon">💬</span>
+        <span>Inbox</span>
+      </div>
+      <div class="nav-item" data-screen="profile-screen">
+        <span class="nav-icon">👤</span>
+        <span>Profile</span>
+      </div>
+    </nav>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ========== PWA INSTALL LOGIC ==========
+    let deferredPrompt = null;
+    const installPage = document.getElementById('install-page');
+    const app = document.getElementById('app');
+    const installBtn = document.getElementById('installBtn');
+    const installHint = document.getElementById('installHint');
+
+    function isStandalone() {
+      return window.matchMedia('(display-mode: standalone)').matches ||
+             window.navigator.standalone === true ||
+             document.referrer.includes('android-app://');
+    }
+
+    function showApp() {
+      installPage.classList.add('hidden');
+      app.classList.add('visible');
+    }
+
+    function showInstall() {
+      installPage.classList.remove('hidden');
+      app.classList.remove('visible');
+    }
+
+    // On load: if already installed / standalone → go straight to app
+    if (isStandalone()) {
+      showApp();
+    } else {
+      showInstall();
+    }
+
+    // Capture the install prompt
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.disabled = false;
+      installHint.textContent = 'Tap Install to add TikTok to your home screen';
+    });
+
+    installBtn.addEventListener('click', async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') {
+          installHint.textContent = 'Installing… Open from your home screen when ready!';
+          installBtn.disabled = true;
+        }
+        deferredPrompt = null;
+      } else {
+        // Fallback instructions for browsers that don't fire the event yet
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+        if (isIOS) {
+          installHint.innerHTML = 'Tap the <strong>Share</strong> button → <strong>Add to Home Screen</strong>';
+        } else {
+          installHint.textContent = 'Use your browser menu → “Install app” or “Add to Home screen”';
+        }
+      }
+    });
+
+    window.addEventListener('appinstalled', () => {
+      installHint.textContent = 'Installed! Open TikTok from your home screen.';
+      installBtn.disabled = true;
+      deferredPrompt = null;
+    });
+
+    // ========== NAVIGATION ==========
+    document.querySelectorAll('.nav-item').forEach(item => {
+      item.addEventListener('click', () => {
+        const target = item.dataset.screen;
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(target).classList.add('active');
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        item.classList.add('active');
+      });
+    });
+
+    // ========== MOCK DATA ==========
+    const videos = [
+      { user: '@dancequeen', caption: 'New routine 🔥 #fyp #dance', music: 'Original Sound - dancequeen', likes: '24.5K', comments: '1.2K', shares: '890', color: 'linear-gradient(135deg,#667eea,#764ba2)' },
+      { user: '@foodie', caption: 'Best street food in the city 🍜', music: 'Cooking Beats', likes: '18.2K', comments: '943', shares: '512', color: 'linear-gradient(135deg,#f093fb,#f5576c)' },
+      { user: '@petlover', caption: 'My cat vs the laser pointer 😂', music: 'Funny Moments', likes: '56.1K', comments: '3.4K', shares: '2.1K', color: 'linear-gradient(135deg,#4facfe,#00f2fe)' },
+      { user: '@traveler', caption: 'Sunset in Bali 🌅 #travel', music: 'Chill Vibes', likes: '31.8K', comments: '1.8K', shares: '1.1K', color: 'linear-gradient(135deg,#43e97b,#38f9d7)' },
+      { user: '@comedy', caption: 'When the WiFi goes out…', music: 'Meme Sound', likes: '89.3K', comments: '5.6K', shares: '4.2K', color: 'linear-gradient(135deg,#fa709a,#fee140)' },
+    ];
+
+    const creators = [
+      { name: 'Dance Queen', handle: '@dancequeen', followers: '2.1M' },
+      { name: 'Foodie Life', handle: '@foodie', followers: '890K' },
+      { name: 'Pet Paradise', handle: '@petlover', followers: '1.5M' },
+      { name: 'Wanderlust', handle: '@traveler', followers: '670K' },
+    ];
+
+    const notifs = [
+      { user: 'dancequeen', text: 'liked your video', time: '2m ago' },
+      { user: 'foodie', text: 'started following you', time: '15m ago' },
+      { user: 'petlover', text: 'commented: “So cute! 😍”', time: '1h ago' },
+      { user: 'traveler', text: 'mentioned you in a comment', time: '3h ago' },
+      { user: 'comedy', text: 'shared your video', time: '5h ago' },
+    ];
+
+    // Render feed
+    const feed = document.getElementById('feed');
+    videos.forEach((v, i) => {
+      const card = document.createElement('div');
+      card.className = 'video-card';
+      card.innerHTML = `
+        <div class="video-bg" style="background:${v.color}"></div>
+        <div class="video-overlay"></div>
+        <div class="side-actions">
+          <div class="action-btn" onclick="toggleLike(this)">
+            <div class="icon">♥</div>
+            <span>${v.likes}</span>
+          </div>
+          <div class="action-btn" onclick="showToast('Comments')">
+            <div class="icon">💬</div>
+            <span>${v.comments}</span>
+          </div>
+          <div class="action-btn" onclick="showToast('Share sheet')">
+            <div class="icon">↗</div>
+            <span>${v.shares}</span>
+          </div>
+          <div class="action-btn" onclick="showToast('More options')">
+            <div class="icon">···</div>
+          </div>
+        </div>
+        <div class="video-info">
+          <div class="username">${v.user} <span class="follow" onclick="showToast('Following!')">Follow</span></div>
+          <div class="caption">${v.caption}</div>
+          <div class="music"><span class="music-icon">♪</span> ${v.music}</div>
+        </div>
+      `;
+      feed.appendChild(card);
+    });
+
+    // Creators
+    const creatorsList = document.getElementById('creators-list');
+    creators.forEach(c => {
+      const row = document.createElement('div');
+      row.className = 'creator-row';
+      row.innerHTML = `
+        <div class="avatar">${c.name[0]}</div>
+        <div class="creator-info">
+          <div class="name">${c.name}</div>
+          <div class="stats">${c.handle} · ${c.followers} followers</div>
+        </div>
+        <button class="follow-btn" onclick="this.textContent='Following';this.style.background='#333';showToast('Following '+this.previousElementSibling.querySelector('.name').textContent)">Follow</button>
+      `;
+      creatorsList.appendChild(row);
+    });
+
+    // Inbox
+    const inboxList = document.getElementById('inbox-list');
+    notifs.forEach(n => {
+      const item = document.createElement('div');
+      item.className = 'notif-item';
+      item.innerHTML = `
+        <div class="avatar">${n.user[0].toUpperCase()}</div>
+        <div class="notif-text">
+          <strong>${n.user}</strong> ${n.text}
+          <time>${n.time}</time>
+        </div>
+      `;
+      inboxList.appendChild(item);
+    });
+
+    // Profile grid
+    const grid = document.getElementById('profile-grid');
+    const colors = ['#667eea','#f093fb','#4facfe','#43e97b','#fa709a','#fee140','#a18cd1','#fad0c4','#ff9a9e'];
+    for (let i = 0; i < 9; i++) {
+      const item = document.createElement('div');
+      item.className = 'grid-item';
+      item.innerHTML = `<div class="placeholder" style="background:linear-gradient(135deg,${colors[i]},${colors[(i+3)%9]})">▶</div>
+        <div class="views">▶ ${(Math.random()*50+5).toFixed(1)}K</div>`;
+      grid.appendChild(item);
+    }
+
+    // Helpers
+    function toggleLike(el) {
+      el.classList.toggle('liked');
+      showToast(el.classList.contains('liked') ? 'Liked!' : 'Unliked');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 1500);
+    }
+
+    // Register service worker
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js')
+          .then(reg => console.log('SW registered', reg.scope))
+          .catch(err => console.log('SW failed', err));
+      });
+    }
+  </script>
+</body>
+</html>
